@@ -2,6 +2,8 @@ import argparse
 import os
 import re
 import shutil
+import struct
+import subprocess
 
 
 def replace_once(content: str, target: str, replacement: str, label: str) -> str:
@@ -554,6 +556,40 @@ def patch_game_vc(swift_path: str) -> None:
         f.write(content)
 
 
+def install_app_icon(src_icon: str, dest_icon: str) -> None:
+    """Install AppIcon at 1024x1024 required by Xcode actool, resizing when possible."""
+    if shutil.which("sips"):
+        subprocess.run(
+            ["sips", "-z", "1024", "1024", "-s", "format", "png", src_icon, "--out", dest_icon],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        print(f"Resized {os.path.basename(src_icon)} to 1024x1024 via sips")
+        return
+
+    try:
+        from PIL import Image
+    except ImportError:
+        Image = None
+
+    if Image is not None:
+        with Image.open(src_icon) as img:
+            resized = img.convert("RGBA").resize((1024, 1024), Image.LANCZOS)
+            resized.save(dest_icon, format="PNG")
+        print(f"Resized {os.path.basename(src_icon)} to 1024x1024 via Pillow")
+        return
+
+    with open(src_icon, "rb") as f:
+        header = f.read(24)
+    if len(header) == 24 and header[:8] == b"\x89PNG\r\n\x1a\n":
+        w, h = struct.unpack(">II", header[16:24])
+        if (w, h) == (1024, 1024):
+            shutil.copy2(src_icon, dest_icon)
+            return
+
+    print("WARNING: Neither sips nor Pillow is available and icon is not 1024x1024; keeping default AppIcon.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Customize JarBox iOS project for Ngoc Rong Offline.")
     parser.add_argument("--jarbox-dir", required=True, help="Path to cloned J2MEEmulator-iOS repo.")
@@ -578,7 +614,7 @@ def main() -> None:
             jarbox_dir, "J2MEEmulator", "Resources", "Assets.xcassets", "AppIcon.appiconset", "icon.png"
         )
         if os.path.isdir(os.path.dirname(dest_icon)):
-            shutil.copy2(args.icon, dest_icon)
+            install_app_icon(args.icon, dest_icon)
 
     patch_pbxproj(os.path.join(jarbox_dir, "J2MEEmulator.xcodeproj", "project.pbxproj"), args.bundle_id)
     patch_info_plist(os.path.join(jarbox_dir, "J2MEEmulator", "SupportingFiles", "Info.plist"), args.app_name)
