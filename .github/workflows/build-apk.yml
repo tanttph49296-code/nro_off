@@ -68,13 +68,43 @@ jobs:
           set -euo pipefail
           java -jar tools/smali-2.5.2.jar assemble smali_c21 -o patched_dex/classes21_patched.dex
 
+      - name: Compile shared_src/mod (v1.0.41 shared admin menu)
+        run: |
+          set -euo pipefail
+          mkdir -p build/tools build/j2me_lib build/shared_work/smali_game build/shared_work/tool build/shared_work/named_cls build/shared_cls
+          curl -fsSL -o build/tools/Bytecode-Viewer-2.13.2.jar \
+            "https://github.com/Konloch/bytecode-viewer/releases/download/v2.13.2/Bytecode-Viewer-2.13.2.jar"
+          curl -fsSL -o build/j2me_lib/cldcapi11-2.0.4.jar \
+            "https://repo1.maven.org/maven2/org/microemu/cldcapi11/2.0.4/cldcapi11-2.0.4.jar"
+          curl -fsSL -o build/j2me_lib/midpapi20-2.0.4.jar \
+            "https://repo1.maven.org/maven2/org/microemu/midpapi20/2.0.4/midpapi20-2.0.4.jar"
+
+          BCV=build/tools/Bytecode-Viewer-2.13.2.jar
+          LIB=build/j2me_lib
+          cp -r smali_c21/main build/shared_work/smali_game/
+          cp -r smali_c21/x build/shared_work/smali_game/
+          java -jar tools/smali-2.5.2.jar assemble build/shared_work/smali_game -o build/shared_work/game_only.dex
+          java -Xmx2g -cp "$BCV" com.googlecode.dex2jar.tools.Dex2jarCmd -f -o build/shared_work/game_d2j.jar build/shared_work/game_only.dex
+
+          javac -nowarn -encoding UTF-8 -cp "$BCV" -d build/shared_work/tool tools/shared/SharedTool.java
+          java -cp "build/shared_work/tool:$BCV" SharedTool named build/shared_work/game_d2j.jar build/shared_work/game_named.jar
+          javac -nowarn --release 8 -encoding UTF-8 \
+            -cp "build/shared_work/game_named.jar:$LIB/cldcapi11-2.0.4.jar:$LIB/midpapi20-2.0.4.jar" \
+            -d build/shared_work/named_cls shared_src/mod/*.java
+          java -cp "build/shared_work/tool:$BCV" SharedTool back build/shared_work/game_d2j.jar build/shared_work/named_cls build/shared_cls
+          java -cp "build/shared_work/tool:$BCV" SharedTool api build/shared_cls "$LIB/cldcapi11-2.0.4.jar" "$LIB/midpapi20-2.0.4.jar"
+          jar cf build/shared.jar -C build/shared_cls .
+          SHARED_COUNT="$(find build/shared_cls -name '*.class' | wc -l | tr -d ' ')"
+          echo "Shared classes compiled: $SHARED_COUNT"
+          echo "SHARED_COUNT=$SHARED_COUNT" >> "$GITHUB_ENV"
+
       - name: Compile mod_src and build classes22.dex
         run: |
           set -euo pipefail
           mkdir -p build/mod_classes build/dex22_out
           mapfile -t SRC_FILES < <(find mod_src -name '*.java' | sort)
           echo "Compiling ${#SRC_FILES[@]} Java files..."
-          javac --release 8 -encoding UTF-8 -cp "$ANDROID_JAR" -d build/mod_classes "${SRC_FILES[@]}"
+          javac --release 8 -encoding UTF-8 -cp "$ANDROID_JAR:build/shared_cls" -d build/mod_classes "${SRC_FILES[@]}"
 
           mapfile -t REAL_CLASSES < <(
             find build/mod_classes -name '*.class' | sort | while read -r f; do
@@ -91,11 +121,12 @@ jobs:
             exit 1
           fi
 
-          "$BUILD_TOOLS/d8" --min-api 21 --output build/dex22_out "${REAL_CLASSES[@]}"
+          "$BUILD_TOOLS/d8" --min-api 21 --lib "$ANDROID_JAR" --output build/dex22_out build/shared.jar "${REAL_CLASSES[@]}"
           DEX_DUMP="$("$BUILD_TOOLS/dexdump" -f build/dex22_out/classes.dex)"
           CLS_COUNT="$(printf '%s\n' "$DEX_DUMP" | grep -c "Class descriptor" || true)"
-          if [ "$CLS_COUNT" -ne "${#REAL_CLASSES[@]}" ]; then
-            echo "ERROR: Expected ${#REAL_CLASSES[@]} classes in dex, got $CLS_COUNT"
+          EXPECTED_COUNT=$(( ${#REAL_CLASSES[@]} + SHARED_COUNT ))
+          if [ "$CLS_COUNT" -ne "$EXPECTED_COUNT" ]; then
+            echo "ERROR: Expected $EXPECTED_COUNT classes in dex (${#REAL_CLASSES[@]} mod + $SHARED_COUNT shared), got $CLS_COUNT"
             exit 1
           fi
           if printf '%s\n' "$DEX_DUMP" | grep -E "Class descriptor" | grep -Eq "'Lx/|TextBoy|CanvasWrapper|FpsCountes|Layer;|ContextHolder|SettingsActivitz"; then
@@ -113,7 +144,7 @@ jobs:
             exit 1
           fi
           python3 scripts/repack_apk.py --base-apk "$BASE_APK" --out build/unsigned.apk
-          "$BUILD_TOOLS/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
+          "$BUILD_TOOLS/zipalign" -f -P 16 4 build/unsigned.apk build/aligned.apk
 
       - name: Sign and verify APK
         env:
