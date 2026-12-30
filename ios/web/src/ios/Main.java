@@ -4,12 +4,14 @@ import javax.microedition.lcdui.Display;
 import javax.microedition.media.Manager;
 import main.GameMidlet;
 import mod.BuffScr;
+import mod.J2meBridge;
 
 public final class Main {
    /** Cùng số với NRO.EVENT trong www/core.js; các số khác do Display và Canvas xử lý. */
    private static final int PAUSE = 7;
    private static final int RESUME = 8;
    private static final int SOUND_END = 9;
+   private static final int SPEED = 10;
 
    private static GameMidlet midlet;
 
@@ -47,6 +49,9 @@ public final class Main {
             break;
          case SOUND_END:
             Manager.ended(a);
+            break;
+         case SPEED:
+            J2meBridge.setMultiplierQuarterUnits(a);
             break;
          default:
             Display.event(type, a, b, s);

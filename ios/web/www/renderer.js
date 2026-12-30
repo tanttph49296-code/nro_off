@@ -92,7 +92,7 @@
 
   sys.openRenderer = function (canvas) {
     gl = canvas.getContext('webgl', {
-      alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true, powerPreference: 'high-performance',
+      alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true, desynchronized: true, powerPreference: 'high-performance',
     });
     if (!gl) throw new Error('máy không hỗ trợ WebGL');
     setup();

@@ -43,4 +43,25 @@
     if (sys.native) sys.post({ op: 'del', k: key });
     else localStorage.removeItem(PREFIX + key);
   };
+  NRO.exportSave = () => 'NRO_IOS_SAVE:' + btoa(JSON.stringify(stores));
+  NRO.importSave = function (raw) {
+    const s = String(raw || '').trim();
+    if (!s.startsWith('NRO_IOS_SAVE:')) throw new Error('Mã save không đúng định dạng NRO_IOS_SAVE:');
+    const parsed = JSON.parse(atob(s.slice('NRO_IOS_SAVE:'.length)));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Dữ liệu save không hợp lệ');
+    const keys = Object.keys(parsed);
+    if (!keys.length) throw new Error('Mã save trống');
+    for (const k of keys) {
+      if (typeof parsed[k] !== 'string') throw new Error('Giá trị save không hợp lệ');
+    }
+    for (const oldKey of Object.keys(stores)) {
+      if (!Object.prototype.hasOwnProperty.call(parsed, oldKey)) NRO.saveDel(oldKey);
+    }
+    for (const k of keys) {
+      stores[k] = parsed[k];
+      if (sys.native) sys.post({ op: 'save', k, v: parsed[k] });
+      else localStorage.setItem(PREFIX + k, parsed[k]);
+    }
+    return keys.length;
+  };
 })();

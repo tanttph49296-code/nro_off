@@ -10,11 +10,29 @@
 <canvas id="cv"></canvas>
 <div id="safe"></div>
 <div id="msg">Đang tải…</div>
+<div id="hud">
+  <button id="spd" type="button">1x</button>
+  <button id="sav" type="button">Save</button>
+</div>
 <div id="box">
   <div>
     <div id="tt"></div>
-    <input id="inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Chạm vào đây để gõ">
+    <form id="inp-form">
+      <input id="inp" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Chạm vào đây để gõ">
+    </form>
     <div class="buttons"><button id="cc"></button><button id="ok"></button></div>
+  </div>
+</div>
+<div id="savebox">
+  <div>
+    <div id="sav-tt">Sao lưu / Khôi phục Save (iOS)</div>
+    <textarea id="sav-txt" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Dán mã save NRO_IOS_SAVE:... vào đây để khôi phục"></textarea>
+    <div id="sav-st"></div>
+    <div class="buttons">
+      <button id="sav-close" type="button">Đóng</button>
+      <button id="sav-copy" type="button">Sao chép</button>
+      <button id="sav-load" type="button">Khôi phục</button>
+    </div>
   </div>
 </div>
 <script src="core.js"></script>

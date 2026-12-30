@@ -2897,6 +2897,22 @@ public final class AdminMenu {
             if (AutoMod.command(t)) {
                 return true;
             }
+            if (t.length() > 5 && t.startsWith("cheat")) {
+                String rawNum = t.substring(5).trim().replace(',', '.');
+                try {
+                    double speed = Double.parseDouble(rawNum);
+                    if (speed >= 1.0 && speed <= 10.0) {
+                        int q = (int) (speed * 4.0 + 0.5);
+                        if (q < 4) q = 4;
+                        if (q > 40) q = 40;
+                        J2meBridge.setMultiplierQuarterUnits(q);
+                        String disp = (q % 4 == 0) ? String.valueOf(q / 4) : String.valueOf(q / 4.0f);
+                        xab6.x3u4("Đã chỉnh tốc độ game: x" + disp);
+                        return true;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
             SmartBotAI.onPlayerChat(s);
             if (t.length() < 2 || t.length() > 5 || t.charAt(0) != 'm') return false;
             for (int i = 1; i < t.length(); i++) {

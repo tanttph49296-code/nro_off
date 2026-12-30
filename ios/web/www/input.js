@@ -8,8 +8,13 @@
   const get = (id) => document.getElementById(id);
 
   // ---------- ô nhập chữ (TextBox của J2ME) ----------
-  const box = get('box'), field = get('inp'), title = get('tt'), okButton = get('ok'), cancelButton = get('cc');
-  const typing = () => box.style.display === 'flex';
+  const box = get('box'), inpForm = get('inp-form'), field = get('inp'), title = get('tt'), okButton = get('ok'), cancelButton = get('cc');
+  const hud = get('hud'), spdButton = get('spd'), savButton = get('sav');
+  const saveBox = get('savebox'), savTxt = get('sav-txt'), savSt = get('sav-st');
+  const savCopy = get('sav-copy'), savLoad = get('sav-load'), savClose = get('sav-close');
+  const SPEEDS = [[4, '1x'], [6, '1.5x'], [8, '2x'], [12, '3x']];
+  let speedIdx = 0;
+  const typing = () => box.style.display === 'flex' || saveBox.style.display === 'flex';
 
   NRO.text = function (caption, value, max, numeric, ok, cancel) {
     title.textContent = caption || '';
@@ -61,7 +66,7 @@
     // Chặn cuộn, phóng to và menu giữ lâu của iOS
     canvas.addEventListener('touchstart', (e) => { e.preventDefault(); sys.wakeAudio(); }, { passive: false });
     canvas.addEventListener('touchend', sys.wakeAudio);
-    document.addEventListener('touchmove', (e) => { if (e.target !== field) e.preventDefault(); }, { passive: false });
+    document.addEventListener('touchmove', (e) => { if (e.target !== field && e.target !== savTxt) e.preventDefault(); }, { passive: false });
     document.addEventListener('contextmenu', (e) => e.preventDefault());
 
     const keyCode = (e) => (typing() ? 0 : KEYS[e.key] || (e.key.length === 1 ? e.key.charCodeAt(0) : 0));
@@ -79,11 +84,67 @@
 
     okButton.onclick = () => answer(0);
     cancelButton.onclick = () => answer(1);
+    inpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      answer(0);
+    });
     field.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return;
       e.preventDefault();
       answer(0);
     });
+
+    const stopLeak = (el) => {
+      el.addEventListener('pointerdown', (e) => e.stopPropagation());
+      el.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+    };
+    stopLeak(hud);
+    stopLeak(saveBox);
+
+    spdButton.onclick = () => {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      const [q, label] = SPEEDS[speedIdx];
+      spdButton.textContent = label;
+      if (NRO.on) NRO.on(EVENT.SPEED, q, 0, null);
+    };
+
+    savButton.onclick = () => {
+      savSt.textContent = '';
+      try {
+        savTxt.value = NRO.exportSave ? NRO.exportSave() : '';
+      } catch (e) {
+        savTxt.value = '';
+        savSt.textContent = 'Không thể xuất save: ' + e.message;
+      }
+      saveBox.style.display = 'flex';
+    };
+    savClose.onclick = () => { saveBox.style.display = 'none'; };
+    savCopy.onclick = async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(savTxt.value);
+        } else {
+          savTxt.focus();
+          savTxt.select();
+          document.execCommand('copy');
+        }
+        savSt.textContent = 'Đã sao chép mã save!';
+      } catch (e) {
+        savTxt.focus();
+        savTxt.select();
+        document.execCommand('copy');
+        savSt.textContent = 'Đã chọn mã save, hãy bấm Sao chép.';
+      }
+    };
+    savLoad.onclick = () => {
+      try {
+        const count = NRO.importSave(savTxt.value);
+        savSt.textContent = `Đã khôi phục ${count} mục save! Đang tải lại game…`;
+        setTimeout(() => location.reload(), 400);
+      } catch (e) {
+        savSt.textContent = 'Lỗi: ' + e.message;
+      }
+    };
     document.addEventListener('visibilitychange', () => NRO.hide(document.hidden));
   };
 
