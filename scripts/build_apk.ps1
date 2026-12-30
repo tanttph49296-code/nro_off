@@ -63,8 +63,8 @@ $realCls = $allCls | Where-Object {
 } | ForEach-Object { $_.FullName }
 
 Write-Host "Real classes for classes22.dex: $($realCls.Count)"
-if ($realCls.Count -eq 0) {
-    throw "No real classes found for classes22.dex."
+if ($realCls.Count -ne 35) {
+    throw "Expected exactly 35 real classes (excluding stubs), got $($realCls.Count)."
 }
 
 if (Test-Path $Dex22Out) { Remove-Item -Recurse -Force $Dex22Out }
