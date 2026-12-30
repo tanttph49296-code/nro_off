@@ -14,7 +14,7 @@ window.NRO = {
   frames: 0,
   errors: [],
   /** Giống các số trong ios/Main.java và Canvas.java. */
-  EVENT: { PRESS: 1, RELEASE: 2, DRAG: 3, KEYDOWN: 4, KEYUP: 5, TEXT: 6, PAUSE: 7, RESUME: 8, SOUND_END: 9, SPEED: 10 },
+  EVENT: { PRESS: 1, RELEASE: 2, DRAG: 3, KEYDOWN: 4, KEYUP: 5, TEXT: 6, PAUSE: 7, RESUME: 8, SOUND_END: 9 },
   sys: {},
 };
 
