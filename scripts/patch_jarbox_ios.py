@@ -4,6 +4,7 @@ import re
 import shutil
 import struct
 import subprocess
+import tempfile
 
 
 def replace_once(content: str, target: str, replacement: str, label: str) -> str:
@@ -329,7 +330,7 @@ def patch_game_vc(swift_path: str) -> None:
         "    private var alertTimeoutWork: DispatchWorkItem?",
         """    private var alertTimeoutWork: DispatchWorkItem?
     private let keypadToggleButton = UIButton(type: .system)
-    private var keypadOverlayHidden = false""",
+    private var keypadOverlayHidden = true""",
         "alertTimeoutWork property",
     )
 
@@ -370,6 +371,11 @@ def patch_game_vc(swift_path: str) -> None:
         numpad.alpha = 0.55
         lskButton.alpha = 0.65
         rskButton.alpha = 0.65
+
+        joystick.isHidden = keypadOverlayHidden
+        numpad.isHidden = keypadOverlayHidden
+        lskButton.isHidden = keypadOverlayHidden
+        rskButton.isHidden = keypadOverlayHidden
 
         for v: UIView in [emulatorView, joystick, numpad, lskButton, rskButton, formView, listView, backButton, keypadToggleButton] {
             v.translatesAutoresizingMaskIntoConstraints = false
@@ -556,6 +562,42 @@ def patch_game_vc(swift_path: str) -> None:
         f.write(content)
 
 
+def patch_displayable_and_j2me_api(jarbox_dir: str) -> None:
+    """Fix Displayable default width/height (240x320 -> Display.getScreenWidth/Height) and update j2me_api.jar."""
+    displayable_java = os.path.join(
+        jarbox_dir, "j2me_api", "src", "javax", "microedition", "lcdui", "Displayable.java"
+    )
+    jars_dir = os.path.join(jarbox_dir, "J2MEEmulator", "Resources", "jars")
+    j2me_api_jar = os.path.join(jars_dir, "j2me_api.jar")
+    minijvm_rt_jar = os.path.join(jars_dir, "minijvm_rt.jar")
+
+    with open(displayable_java, "r", encoding="utf-8") as f:
+        content = f.read()
+
+    content = replace_once(
+        content,
+        "    public int width = 240;\n    public int height = 320;",
+        "    public int width = Display.getScreenWidth();\n    public int height = Display.getScreenHeight();",
+        "Displayable.java width/height",
+    )
+
+    with open(displayable_java, "w", encoding="utf-8", newline="\n") as f:
+        f.write(content)
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        cp = f"{minijvm_rt_jar}{os.pathsep}{j2me_api_jar}"
+        subprocess.run(
+            ["javac", "--release", "8", "-cp", cp, "-d", tmp_dir, displayable_java],
+            check=True,
+        )
+        subprocess.run(
+            ["jar", "uf", j2me_api_jar, "-C", tmp_dir, "javax/microedition/lcdui/Displayable.class"],
+            check=True,
+        )
+
+    print("Patched Displayable.class inside j2me_api.jar for dynamic screen dimensions")
+
+
 def install_app_icon(src_icon: str, dest_icon: str) -> None:
     """Install AppIcon at 1024x1024 required by Xcode actool, resizing when possible."""
     if shutil.which("sips"):
@@ -616,6 +658,7 @@ def main() -> None:
         if os.path.isdir(os.path.dirname(dest_icon)):
             install_app_icon(args.icon, dest_icon)
 
+    patch_displayable_and_j2me_api(jarbox_dir)
     patch_pbxproj(os.path.join(jarbox_dir, "J2MEEmulator.xcodeproj", "project.pbxproj"), args.bundle_id)
     patch_info_plist(os.path.join(jarbox_dir, "J2MEEmulator", "SupportingFiles", "Info.plist"), args.app_name)
     patch_apps_list_vc(
