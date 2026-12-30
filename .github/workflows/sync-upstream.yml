@@ -1,0 +1,80 @@
+name: Sync Upstream & Backup Release
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      sync_release:
+        description: 'Backup latest upstream Release APK to this repo'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_PAT || github.token }}
+
+      - name: Sync main from upstream (duykhang020806/DragonBallOffline)
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote add upstream https://github.com/duykhang020806/DragonBallOffline.git || \
+            git remote set-url upstream https://github.com/duykhang020806/DragonBallOffline.git
+
+          if ! git fetch upstream main; then
+            echo "WARNING: Could not fetch upstream (repo may be deleted or private). Local repo remains intact."
+            exit 0
+          fi
+
+          BEHIND="$(git rev-list --count HEAD..upstream/main)"
+          if [ "$BEHIND" -gt 0 ]; then
+            UPSTREAM_SHA="$(git rev-parse --short upstream/main)"
+            git merge --no-edit upstream/main -m "Sync upstream DragonBallOffline ($UPSTREAM_SHA)"
+            SYNC_TAG="sync-$(date -u +%Y%m%d-%H%M%S)"
+            git tag "$SYNC_TAG"
+            git push origin main --tags
+            echo "Merged $BEHIND commit(s) from upstream and tagged $SYNC_TAG."
+          else
+            echo "Already up to date with upstream/main."
+          fi
+
+      - name: Backup latest upstream Release APK
+        if: inputs.sync_release != false
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_PAT || github.token }}
+        run: |
+          set -euo pipefail
+          TAG="$(gh release view --repo duykhang020806/DragonBallOffline --json tagName --jq .tagName || true)"
+          if [ -z "$TAG" ]; then
+            echo "WARNING: No upstream release found or upstream unavailable. Skipping release backup."
+            exit 0
+          fi
+
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release $TAG is already backed up in ${{ github.repository }}."
+            exit 0
+          fi
+
+          mkdir -p build/upstream_release
+          if ! gh release download "$TAG" --repo duykhang020806/DragonBallOffline --pattern "*.apk" --dir build/upstream_release; then
+            echo "WARNING: Failed to download APK for release $TAG."
+            exit 0
+          fi
+
+          gh release create "$TAG" build/upstream_release/*.apk \
+            --repo "${{ github.repository }}" \
+            --title "Backup $TAG (from upstream)" \
+            --notes "Automated backup of upstream release $TAG so APK/JAR/IPA builds remain independent even if upstream is removed."
+          echo "Backed up release $TAG to ${{ github.repository }}."

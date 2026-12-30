@@ -48,7 +48,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release download --repo "${{ github.repository }}" --pattern "*.apk" --dir build/j2me/base_apk
+          if ! gh release download --repo "${{ github.repository }}" --pattern "*.apk" --dir build/j2me/base_apk; then
+            echo "No release APK found in ${{ github.repository }}, falling back to duykhang020806/DragonBallOffline..."
+            gh release download --repo "duykhang020806/DragonBallOffline" --pattern "*.apk" --dir build/j2me/base_apk
+          fi
           ls -lh build/j2me/base_apk
 
       - name: Assemble smali_c21 (main + x)
