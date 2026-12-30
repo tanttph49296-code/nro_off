@@ -2,7 +2,7 @@
 
 Bản nâng cấp từ **Ngọc Rồng Offline 2.0.6 by Kkrot**, tích hợp sẵn **Auto-Update qua GitHub Releases**.
 
-Góp ý lỗi tại: https://tally.so/r/8NGNWx
+Góp ý & báo lỗi tại: https://ngoc-rong-offline.userjot.com
 
 ## Tính năng & nâng cấp
 
