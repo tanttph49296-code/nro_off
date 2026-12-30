@@ -18,6 +18,15 @@ on:
         required: false
         type: string
         default: '540'
+      macos_runner:
+        description: 'GitHub macOS runner image'
+        required: false
+        type: choice
+        default: 'macos-latest'
+        options:
+          - macos-latest
+          - macos-15
+          - macos-14
 
 permissions:
   contents: read
@@ -155,7 +164,7 @@ jobs:
           if-no-files-found: error
 
   build-ipa:
-    runs-on: macos-15
+    runs-on: ${{ inputs.macos_runner || 'macos-latest' }}
     needs: build-j2me
     steps:
       - name: Checkout repository
