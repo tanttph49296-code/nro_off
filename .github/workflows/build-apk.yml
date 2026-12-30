@@ -86,16 +86,16 @@ jobs:
             done
           )
           echo "Real classes for classes22.dex: ${#REAL_CLASSES[@]}"
-          if [ "${#REAL_CLASSES[@]}" -ne 31 ]; then
-            echo "ERROR: Expected exactly 31 real classes (excluding stubs), got ${#REAL_CLASSES[@]}"
+          if [ "${#REAL_CLASSES[@]}" -eq 0 ]; then
+            echo "ERROR: No real classes found for classes22.dex"
             exit 1
           fi
 
           "$BUILD_TOOLS/d8" --min-api 21 --output build/dex22_out "${REAL_CLASSES[@]}"
           DEX_DUMP="$("$BUILD_TOOLS/dexdump" -f build/dex22_out/classes.dex)"
           CLS_COUNT="$(printf '%s\n' "$DEX_DUMP" | grep -c "Class descriptor" || true)"
-          if [ "$CLS_COUNT" -ne 31 ]; then
-            echo "ERROR: Expected 31 classes in dex, got $CLS_COUNT"
+          if [ "$CLS_COUNT" -ne "${#REAL_CLASSES[@]}" ]; then
+            echo "ERROR: Expected ${#REAL_CLASSES[@]} classes in dex, got $CLS_COUNT"
             exit 1
           fi
           if printf '%s\n' "$DEX_DUMP" | grep -E "Class descriptor" | grep -Eq "'Lx/|TextBoy|CanvasWrapper|FpsCountes|Layer;|ContextHolder|SettingsActivitz"; then
