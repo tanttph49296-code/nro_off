@@ -26,6 +26,7 @@ Bản nâng cấp từ **Ngọc Rồng Offline 2.0.6 by Kkrot**, tích hợp s�
 - **Android (`.apk`):** Hỗ trợ Android 11–17, cài đè giữ nguyên dữ liệu save.
 - **J2ME (`.jar` / `.jad`):** Tương thích chuẩn CLDC 1.1 / MIDP 2.0 (giả lập J2ME trên điện thoại, PC, máy console).
 - **iOS (`.ipa`):** Hỗ trợ build IPA qua GitHub Actions hoặc công cụ build đi kèm trong repo.
+- **macOS (`.dmg`):** macOS 12 trở lên, Apple Silicon và Intel; build qua GitHub Actions hoặc `scripts/build_macos.sh`. Xem [docs/macos.md](docs/macos.md).
 
 ---
 

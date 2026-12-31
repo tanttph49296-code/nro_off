@@ -42,13 +42,13 @@
 
 .field private static x3u4:B
 
-.field private static x3u4:I
+.field public static x3u4:I
 
 .field private static final x3u4:J
 
 .field private static x3u4:Lx/x4rs;
 
-.field private static x3u4:Lx/x6qt;
+.field public static x3u4:Lx/x6qt;
 
 .field private static x3u4:Lx/x6we;
 
@@ -82,13 +82,13 @@
 
 .field private static final x3u4:[Lx/x5zm;
 
-.field private static final x3u4:[Lx/x6we;
+.field public static final x3u4:[Lx/x6we;
 
 .field private static final x3u4:[Lx/x7a4;
 
 .field private static final x3u4:[Lx/x9io;
 
-.field private static final x3u4:[Lx/xjx9;
+.field public static final x3u4:[Lx/xjx9;
 
 .field private static final x3u4:[Lx/xnbu;
 
@@ -98,7 +98,7 @@
 
 .field private static final x3u4:[[I
 
-.field private static final x3u4:[[S
+.field public static final x3u4:[[S
 
 .field private static final x43l:[I
 
@@ -6825,7 +6825,7 @@
     return v0
 .end method
 
-.method private static x004(Lx/x9io;)Z
+.method public static x004(Lx/x9io;)Z
     .registers 6
 
     invoke-static {p0}, Lx/xle6;->xyhq(Lx/x9io;)Z
@@ -7978,6 +7978,8 @@
 
     iput-boolean v0, v2, Lx/xyhq;->xa7i:Z
 
+    invoke-static {v2}, Lmod/BotWorld;->passer(Lx/xyhq;)V
+
     iget-object p0, v2, Lx/xyhq;->x004:Ljava/lang/String;
 
     invoke-static {p0}, Lx/xle6;->x3u4(Ljava/lang/String;)V
@@ -8400,7 +8402,9 @@
 
     if-ne v5, v7, :cond_85
 
-    iget-wide v5, v2, Lx/xjx9;->x004:J
+    invoke-static {v2}, Lmod/BotMind;->wakeAt(Lx/xjx9;)J
+
+    move-result-wide v5
 
     cmp-long v7, v3, v5
 
@@ -8410,6 +8414,8 @@
 
     :cond_7e
     iget-byte v5, v2, Lx/xjx9;->x1oh:B
+
+    const/4 v7, 0x3
 
     if-ne v5, v7, :cond_not_bh_rejoin
 
@@ -8732,7 +8738,7 @@
     invoke-static {v10}, Lx/xle6;->x1oh(Lx/xyhq;)V
 
     :goto_190
-    invoke-static {v10, v2, v3, v4}, Lx/xle6;->x3u4(Lx/xyhq;Lx/xjx9;J)Lx/x9io;
+    invoke-static {v10, v2, v3, v4}, Lmod/BotMind;->mob(Lx/xyhq;Lx/xjx9;J)Lx/x9io;
 
     move-result-object v5
 
@@ -9576,7 +9582,7 @@
     return p0
 .end method
 
-.method static x3u4(BI)B
+.method public static x3u4(BI)B
     .registers 7
 
     const/4 v0, 0x0
@@ -10329,6 +10335,10 @@
 
 .method static x3u4(I)I
     .registers 2
+
+    invoke-static {p0}, Lmod/BotWorld;->looks(I)I
+
+    move-result p0
 
     const/high16 v0, 0x70000000
 
@@ -18534,7 +18544,7 @@
 
     new-instance p1, Ljava/lang/StringBuffer;
 
-    const-string v0, "Bot"
+    const-string v0, "player"
 
     invoke-direct {p1, v0}, Ljava/lang/StringBuffer;-><init>(Ljava/lang/String;)V
 
@@ -20069,7 +20079,7 @@
     return-object p0
 .end method
 
-.method static x3u4(ILjava/lang/String;BI)Lx/x6we;
+.method public static x3u4(ILjava/lang/String;BI)Lx/x6we;
     .registers 4
 
     invoke-static {p0, p1, p2, p3}, Lx/xle6;->xvkd(ILjava/lang/String;BI)Lx/x6we;
@@ -20383,7 +20393,7 @@
     goto :goto_c1
 .end method
 
-.method static x3u4(Lx/x6we;)Lx/x6we;
+.method public static x3u4(Lx/x6we;)Lx/x6we;
     .registers 1
 
     invoke-static {p0}, Lx/xle6;->xvkd(Lx/x6we;)Lx/x6we;
@@ -21767,7 +21777,7 @@
     return-object v0
 .end method
 
-.method private static x3u4(Lx/xyhq;Lx/xjx9;J)Lx/x9io;
+.method public static x3u4(Lx/xyhq;Lx/xjx9;J)Lx/x9io;
     .registers 11
 
     iget-object v0, p1, Lx/xjx9;->xyhq:Lx/x9io;
@@ -22411,6 +22421,8 @@
     move-result p2
 
     iput p2, v2, Lx/x6we;->x3u4:I
+
+    invoke-static {v2}, Lmod/BotWorld;->restored(Lx/x6we;)V
 
     const/4 p2, 0x1
 
@@ -23264,7 +23276,7 @@
     goto :goto_19
 .end method
 
-.method private static x3u4(IZ)Lx/xjx9;
+.method public static x3u4(IZ)Lx/xjx9;
     .registers 5
 
     const/4 v0, 0x0
@@ -37028,7 +37040,7 @@
     return-void
 .end method
 
-.method private static x3u4(Lx/x6we;Lx/xyhq;Lx/xjx9;)V
+.method public static x3u4(Lx/x6we;Lx/xyhq;Lx/xjx9;)V
     .registers 12
 
     if-nez p0, :cond_3
@@ -37246,7 +37258,7 @@
     return-void
 .end method
 
-.method private static x3u4(Lx/x6we;Lx/xyhq;Lx/xjx9;J)V
+.method public static x3u4(Lx/x6we;Lx/xyhq;Lx/xjx9;J)V
     .registers 8
 
     if-eqz p0, :cond_54
@@ -52703,7 +52715,7 @@
     return v1
 .end method
 
-.method private static x3u4(IJZ)Z
+.method public static x3u4(IJZ)Z
     .registers 11
 
     const/4 v0, 0x0
@@ -56903,7 +56915,11 @@
 .end method
 
 .method private static x3u4(Lx/x6we;Lx/xjx9;Lx/xki7;J)Z
-    .registers 12
+    .registers 15
+
+    move-object v7, p1
+
+    move-wide v8, p3
 
     const/4 v0, 0x0
 
@@ -56975,7 +56991,9 @@
     return v0
 
     :cond_3b
-    const/4 p0, 0x1
+    invoke-static {v7, v8, v9}, Lmod/BotMind;->press(Lx/xjx9;J)Z
+
+    move-result p0
 
     return p0
 
@@ -72494,7 +72512,7 @@
     goto :goto_14
 .end method
 
-.method private static x5y7(I)Z
+.method public static x5y7(I)Z
     .registers 2
 
     const/16 v0, 0x7e
@@ -74274,7 +74292,9 @@
 
     if-ne v5, v6, :cond_47
 
-    iget-wide v5, v4, Lx/xjx9;->x004:J
+    invoke-static {v4}, Lmod/BotMind;->clearAt(Lx/xjx9;)J
+
+    move-result-wide v5
 
     cmp-long v7, p0, v5
 
@@ -76295,7 +76315,7 @@
     goto :goto_1
 .end method
 
-.method private static xira(I)Z
+.method public static xira(I)Z
     .registers 8
 
     invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
@@ -82897,7 +82917,7 @@
     return p0
 .end method
 
-.method private static xvkd(IIII)I
+.method public static xvkd(IIII)I
     .registers 8
 
     int-to-long v0, p2
@@ -86552,6 +86572,8 @@
 
     iput-wide p1, p0, Lx/x6we;->x3u4:J
 
+    invoke-static {p0}, Lmod/BotWorld;->farmer(Lx/x6we;)V
+
     invoke-static {p0}, Lx/xle6;->xvkd(Lx/x6we;)Lx/x6we;
 
     sget-object p1, Ljava/lang/System;->out:Ljava/io/PrintStream;
@@ -86628,6 +86650,8 @@
     add-long/2addr v0, v2
 
     iput-wide v0, p0, Lx/x6we;->x3u4:J
+
+    invoke-static {p0}, Lmod/BotWorld;->hunter(Lx/x6we;)V
 
     invoke-static {p0}, Lx/xle6;->xvkd(Lx/x6we;)Lx/x6we;
 
@@ -87335,7 +87359,7 @@
     return-object v0
 .end method
 
-.method static xvkd(I)Lx/xyhq;
+.method public static xvkd(I)Lx/xyhq;
     .registers 4
 
     const/4 v0, 0x0
@@ -90811,7 +90835,7 @@
     return-void
 .end method
 
-.method private static xvkd(Lx/x6we;Lx/xyhq;Lx/xjx9;JLjava/lang/String;)V
+.method public static xvkd(Lx/x6we;Lx/xyhq;Lx/xjx9;JLjava/lang/String;)V
     .registers 15
 
     if-eqz p0, :cond_71
@@ -92859,7 +92883,7 @@
     goto/16 :goto_90
 .end method
 
-.method private static xvkd(Lx/xyhq;II)V
+.method public static xvkd(Lx/xyhq;II)V
     .registers 14
 
     if-eqz p0, :cond_181

@@ -722,7 +722,10 @@ public final class AdminMenu {
                         if (botNameMap.size() >= 512) {
                             botNameMap.clear();
                         }
-                        target = BotNameGen.pickName(id, cur);
+                        target = BotWorld.nameOf(id);
+                        if (target == null) {
+                            target = BotNameGen.pickName(id, cur);
+                        }
                         if (target != null) {
                             botNameMap.put(key, target);
                         }
@@ -2079,7 +2082,7 @@ public final class AdminMenu {
     }
 
     private static boolean isAnyMiniBoss(String nameLower) {
-        if (nameLower != null && nameLower.indexOf("ssj broly") >= 0) return false;
+        if (nameLower != null && (nameLower.indexOf("ssj broly") >= 0 || nameLower.indexOf("super broly") >= 0)) return false;
         for (int i = 0; i < MINI_BOSS_MATCH.length; i++) {
             if (matchesMiniBoss(nameLower, i)) return true;
         }
@@ -2161,6 +2164,7 @@ public final class AdminMenu {
         if (s.indexOf("chilled") >= 0) return 100;
         if (s.indexOf("cumber") >= 0) return 110;
         if (s.startsWith("fide vàng")) return 120;
+        if (s.indexOf("super broly") >= 0) return 125;
         if (s.indexOf("ssj broly") >= 0) return 130;
         return 900;
     }
@@ -2178,6 +2182,7 @@ public final class AdminMenu {
         if (XAccess.getBFlagXss0(b)) return "xen_bo_hung";
         if (s.startsWith("fide đại ca")) return "fide đại ca";
         if (s.equals("cooler") || s.equals("cooler 2")) return "cooler";
+        if (s.indexOf("super broly") >= 0) return "super broly";
         if (s.indexOf("ssj broly") >= 0) return "ssj broly";
         if (s.equals("xên bọ hung") || s.equals("xên hoàn thiện") || s.equals("siêu xên hoàn thiện")) return "xen_bo_hung";
         if (s.startsWith("xên con")) return "xên con";
@@ -2443,8 +2448,8 @@ public final class AdminMenu {
                 } else if (miniIdx == ALL_MINI_BOSS) {
                     if (!isAnyMiniBoss(nameLower)) continue;
                     if (nameLower.indexOf("[test]") >= 0 || nameLower.indexOf("(test)") >= 0) continue;
-                    // Hide normal Broly, keep Super Broly
-                    if (nameLower.indexOf("broly") >= 0 && nameLower.indexOf("super broly") < 0) continue;
+                    // Hide Broly from Mini Boss (Super Broly is in Boss thế giới)
+                    if (nameLower.indexOf("broly") >= 0) continue;
                 } else {
                     if (isAnyMiniBoss(nameLower) || isExcludedWorldBoss(nameLower, tplId)) continue;
                 }

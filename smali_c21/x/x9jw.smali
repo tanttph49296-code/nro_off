@@ -23960,6 +23960,7 @@
         :pswitch_36
         :pswitch_2e
         :pswitch_26
+        :goto_45
         :pswitch_1e
     .end packed-switch
 .end method
@@ -40006,6 +40007,17 @@
 
     if-eqz v2, :cond_85
 
+    invoke-static {}, Lx/x6ig;->x_exit_sub()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_close_guide
+
+    invoke-virtual {p0}, Lx/x9jw;->xku6()V
+
+    goto :goto_cf
+
+    :cond_close_guide
     invoke-static {}, Lx/x6ig;->xvkd()V
 
     :cond_85
@@ -53212,6 +53224,13 @@
 
     move-result v0
 
+    if-gez v0, :cond_guide_open
+
+    invoke-virtual {v1}, Lx/x9jw;->xku6()V
+
+    goto/16 :goto_16e0
+
+    :cond_guide_open
     new-array v2, v4, [Ljava/lang/String;
 
     sput-object v2, Lx/x9jw;->x102:[Ljava/lang/String;

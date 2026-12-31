@@ -103,7 +103,7 @@ public final class CostumeEffectManager {
     private static Field fCharHead;
     private static Field fCharBody;
     private static Field fCharLeg;
-    private static Field fCharIsPet;
+    private static Method mMyPet;
     private static Method mCharChat;
 
     private static final HashSet<Object> blindedChars = new HashSet<Object>();
@@ -166,7 +166,6 @@ public final class CostumeEffectManager {
 
     // {x, y, origHead, origBody, origLeg}
     private static final HashMap<Object, int[]> stonedBots = new HashMap<Object, int[]>();
-    private static final HashMap<Object, int[]> stonedMobs = new HashMap<Object, int[]>();
     private static final HashMap<Object, int[]> transformedBots = new HashMap<Object, int[]>();
     private static final HashMap<Object, int[]> phanTamBots = new HashMap<Object, int[]>();
     private static final HashSet<Object> auraBlindedBots = new HashSet<Object>();
@@ -213,7 +212,7 @@ public final class CostumeEffectManager {
             fCharHead = findField(cXyhq, "xkmf", int.class, false);
             fCharBody = findField(cXyhq, "x7p7", int.class, false);
             fCharLeg = findField(cXyhq, "xy1y", int.class, false);
-            fCharIsPet = findField(cXyhq, "xa7i", boolean.class, false);
+            mMyPet = findMethod(cXyhq, "xyhq", cXyhq, true);
             mCharChat = findMethod(cXyhq, "x3u4", void.class, false, String.class);
 
             fMapChars = findField(cX1at, "x004", cXfi1, true);
@@ -445,20 +444,20 @@ public final class CostumeEffectManager {
             invisUntil = 0L;
         }
 
-        // 6. Cải trang Drabura / Mabư Hóa đá xung quanh mỗi 30s (Option 26) — part 454/455/456 (ảnh 4392..4422)
+        // 6. Cải trang Drabura / Mabư Hóa đá xung quanh mỗi 30s (Option 26) — part 454/455/456 (chỉ người chơi/bot, không quái/boss)
         if (hasStone) {
-            if (now >= nextStoneAt && stonedBots.isEmpty() && stonedMobs.isEmpty()) {
-                if (captureStoneTargets(me, px, py, chars, mobs)) {
+            if (now >= nextStoneAt && stonedBots.isEmpty()) {
+                if (captureStoneTargets(me, px, py, chars)) {
                     nextStoneAt = now + STONE_INTERVAL_MS;
                     stoneUntil = now + STONE_DURATION_MS;
                 }
             }
             if (now < stoneUntil) {
                 holdStonedTargets();
-            } else if (!stonedBots.isEmpty() || !stonedMobs.isEmpty()) {
+            } else if (!stonedBots.isEmpty()) {
                 releaseStonedTargets();
             }
-        } else if (!stonedBots.isEmpty() || !stonedMobs.isEmpty()) {
+        } else if (!stonedBots.isEmpty()) {
             stoneUntil = 0L;
             releaseStonedTargets();
         }
@@ -529,9 +528,9 @@ public final class CostumeEffectManager {
     }
 
     private static boolean isPlayerPet(Object ch) {
-        if (ch == null || fCharIsPet == null) return false;
+        if (ch == null || mMyPet == null) return false;
         try {
-            return fCharIsPet.getBoolean(ch);
+            return ch == mMyPet.invoke(null);
         } catch (Throwable ignored) {
             return false;
         }
@@ -748,6 +747,9 @@ public final class CostumeEffectManager {
                 if (mob == null) continue;
                 if (fMobTargetChar.get(mob) == me) {
                     fMobTargetChar.set(mob, null);
+                    if (fMobStatus != null && fMobHp != null && fMobHp.getLong(mob) > 0L && fMobStatus.getInt(mob) == 3) {
+                        fMobStatus.setInt(mob, 2);
+                    }
                     found = true;
                 }
             }
@@ -856,12 +858,15 @@ public final class CostumeEffectManager {
                 if (mob == null) continue;
                 if (fMobTargetChar.get(mob) == me) {
                     fMobTargetChar.set(mob, null);
+                    if (fMobStatus != null && fMobHp != null && fMobHp.getLong(mob) > 0L && fMobStatus.getInt(mob) == 3) {
+                        fMobStatus.setInt(mob, 2);
+                    }
                 }
             }
         }
     }
 
-    private static boolean captureStoneTargets(Object me, int px, int py, Vector chars, Vector mobs) throws Exception {
+    private static boolean captureStoneTargets(Object me, int px, int py, Vector chars) throws Exception {
         releaseStonedTargets();
         int r2 = RANGE_MABU * RANGE_MABU;
         boolean found = false;
@@ -869,6 +874,7 @@ public final class CostumeEffectManager {
             for (int i = 0; i < chars.size(); i++) {
                 Object ch = chars.elementAt(i);
                 if (ch == null || ch == me || isDead(ch) || isPlayerPet(ch)) continue;
+                if (fCharId != null && fCharId.getInt(ch) < 0) continue;
                 if (distSq(px, py, fCharX.getInt(ch), fCharY.getInt(ch)) <= r2) {
                     int[] saved = capturePosAndParts(ch);
                     stonedBots.put(ch, saved);
@@ -876,19 +882,6 @@ public final class CostumeEffectManager {
                     if (fCharFlagRzw != null) fCharFlagRzw.setBoolean(ch, true);
                     if (fCharFlag99k != null) fCharFlag99k.setBoolean(ch, true);
                     if (fCharTargetChar != null) fCharTargetChar.set(ch, null);
-                    found = true;
-                }
-            }
-        }
-        if (mobs != null && fMobX != null && fMobY != null) {
-            for (int i = 0; i < mobs.size(); i++) {
-                Object mob = mobs.elementAt(i);
-                if (mob == null) continue;
-                if (fMobStatus != null && fMobStatus.getInt(mob) == 1) continue;
-                int mx = fMobX.getInt(mob);
-                int my = fMobY.getInt(mob);
-                if (distSq(px, py, mx, my) <= r2) {
-                    stonedMobs.put(mob, new int[]{mx, my});
                     found = true;
                 }
             }
@@ -917,17 +910,6 @@ public final class CostumeEffectManager {
             if (fCharFlag99k != null) fCharFlag99k.setBoolean(ch, true);
             if (fCharTargetChar != null) fCharTargetChar.set(ch, null);
         }
-        for (Iterator<Map.Entry<Object, int[]>> it = stonedMobs.entrySet().iterator(); it.hasNext();) {
-            Map.Entry<Object, int[]> e = it.next();
-            Object mob = e.getKey();
-            int[] pos = e.getValue();
-            if (mob == null || (fMobStatus != null && fMobStatus.getInt(mob) == 1)) {
-                it.remove();
-                continue;
-            }
-            fMobX.setInt(mob, pos[0]);
-            fMobY.setInt(mob, pos[1]);
-        }
     }
 
     private static void releaseStonedTargets() {
@@ -941,7 +923,6 @@ public final class CostumeEffectManager {
             }
         } catch (Throwable ignored) {}
         stonedBots.clear();
-        stonedMobs.clear();
     }
 
     private static boolean captureTransformTargets(Object me, int px, int py, Vector chars, int mode) throws Exception {
