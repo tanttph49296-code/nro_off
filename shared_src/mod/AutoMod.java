@@ -7,7 +7,7 @@ import x.*;
 /** Menu mod: lệnh chat và các việc tự động khác ngoài tàn sát; chạy mỗi nhịp game. */
 public final class AutoMod {
    private static final String[] COMMANDS = {
-      "cd", "atv", "hs", "ats", "rsk", "atc", "buff", "abf", "ak", "anhat", "anitem", "fb", "ahs",
+      "cd", "atv", "autohs", "ats", "rsk", "atc", "buff", "abf", "ak", "anhat", "anitem", "fb", "ahs",
       "bando", "vutdo", "buy", "ant", "cskb"
    };
    private static final int[] SWITCH = {

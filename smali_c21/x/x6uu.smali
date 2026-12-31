@@ -8431,18 +8431,6 @@
     return v2
 
     :cond_56
-    const/16 v1, 0x4a
-
-    if-ne p0, v1, :cond_61
-
-    invoke-static {p1}, Lx/x6gh;->xaqf(Lx/x7cd;)Z
-
-    move-result p0
-
-    if-nez p0, :cond_61
-
-    return v2
-
     :cond_61
     return v0
 
@@ -11147,9 +11135,7 @@
     goto/16 :goto_b6
 
     :cond_19
-    invoke-static {v0}, Lx/x6gh;->xaqf(Lx/x7cd;)Z
-
-    move-result v1
+    const/4 v1, 0x1
 
     sget-object v2, Lx/x1at;->x9xs:Lx/xfi1;
 

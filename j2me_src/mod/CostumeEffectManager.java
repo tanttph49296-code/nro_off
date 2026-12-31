@@ -14,6 +14,7 @@ public final class CostumeEffectManager {
     private static final int OPT_HOI = 109;
     private static final int OPT_PHAN_TAM = 111;
     private static final int OPT_CARROT = 115;
+    private static final int OPT_DEP = 117;
     private static final int OPT_BLIND_AURA = 119;
     private static final int OPT_HEAL_HP_TEMP = 125;
     private static final int OPT_CHOCO_WEAK = 126;
@@ -58,6 +59,7 @@ public final class CostumeEffectManager {
     private static final long CUTE_KI_INTERVAL_MS = 2000L;
     private static final long HEAL_HP_INTERVAL_MS = 5000L;
     private static final long COLD_INTERVAL_MS = 15000L;
+    private static final long DEP_INTERVAL_MS = 6000L;
 
     private static final long BOSS_STONE_INTERVAL_MS = 25000L;
     private static final long BOSS_STONE_DURATION_MS = 3000L;
@@ -69,6 +71,7 @@ public final class CostumeEffectManager {
     private static final int RANGE_XEN = 220;
     private static final int RANGE_HOI = 220;
     private static final int RANGE_MABU = 260;
+    private static final int RANGE_DEP = 220;
 
     private static final Hashtable blindedChars = new Hashtable();
     private static final String[] TDHS_CHATS = new String[] {
@@ -83,9 +86,16 @@ public final class CostumeEffectManager {
         "Trời ơi đồ ở dơ"
     };
     private static final String[] PHANTAM_CHATS = new String[] {
-        "Đẹp quá",
+        "Ồn quá",
         "Mất tập trung quá",
         "Phân tâm quá"
+    };
+    private static final String[] DEP_CHATS = new String[] {
+        "Wow, sexy thế",
+        "Đẹp quá đi mất",
+        "Xinh quá trời ơi",
+        "Quyến rũ quá",
+        "Chết mê chết mệt mất thôi"
     };
     private static final Random RNG = new Random();
 
@@ -106,6 +116,7 @@ public final class CostumeEffectManager {
     private static long nextCuteKiAt = 0L;
     private static long nextHealHpAt = 0L;
     private static long nextColdAt = 0L;
+    private static long nextDepAt = 0L;
 
     private static long nextBossStoneAt = 0L;
     private static long bossStoneUntil = 0L;
@@ -176,6 +187,7 @@ public final class CostumeEffectManager {
             int cuteKiPct = 0;
             int healHpPct = 0;
             int coldDrainPct = 0;
+            boolean hasDep = false;
 
             Object save = XAccess.callGetSave();
             if (save != null) {
@@ -223,6 +235,8 @@ public final class CostumeEffectManager {
                                 } else if (oid == OPT_COLD_AURA || oid == OPT_COLD_DRAIN) {
                                     if (prm > coldDrainPct) coldDrainPct = prm;
                                     if (coldDrainPct <= 0) coldDrainPct = 5;
+                                } else if (oid == OPT_DEP) {
+                                    hasDep = true;
                                 }
                             }
                         }
@@ -230,6 +244,7 @@ public final class CostumeEffectManager {
                         if (ctId == 455 && hoiPct <= 0) hoiPct = 10;
                         if (ctId == 458) hasPhanTam = true;
                         if (ctId == 463) hasCarrot = true;
+                        if (ctId == 464) hasDep = true;
                         if (ctId == 578) hasChoco = true;
                     }
                 }
@@ -343,6 +358,12 @@ public final class CostumeEffectManager {
             if (coldDrainPct > 0 && now >= nextColdAt) {
                 if (applyColdDrain(me, px, py, coldDrainPct, chars)) {
                     nextColdAt = now + COLD_INTERVAL_MS;
+                }
+            }
+
+            if (hasDep && now >= nextDepAt) {
+                if (applyDepChat(me, px, py, chars)) {
+                    nextDepAt = now + DEP_INTERVAL_MS;
                 }
             }
 
@@ -964,6 +985,24 @@ public final class CostumeEffectManager {
         bossInvisUntil = 0L;
     }
 
+    private static boolean applyDepChat(Object me, int px, int py, Vector chars) {
+        if (chars == null) return false;
+        int r2 = RANGE_DEP * RANGE_DEP;
+        int chats = 0;
+        for (int i = 0; i < chars.size(); i++) {
+            Object ch = chars.elementAt(i);
+            if (ch == null || ch == me || isDead(ch)) continue;
+            if (distSq(px, py, XAccess.getCharX(ch), XAccess.getCharY(ch)) <= r2) {
+                try {
+                    XAccess.callCharChat(ch, DEP_CHATS[randIdx(DEP_CHATS.length)]);
+                    chats++;
+                    if (chats >= 2) break;
+                } catch (Throwable ignored) {}
+            }
+        }
+        return chats > 0;
+    }
+
     private static void clearAllStates(Object me) {
         releaseStonedTargets();
         releaseTransformedTargets();
@@ -976,5 +1015,6 @@ public final class CostumeEffectManager {
         transformUntil = 0L;
         phanTamUntil = 0L;
         blindAuraUntil = 0L;
+        nextDepAt = 0L;
     }
 }

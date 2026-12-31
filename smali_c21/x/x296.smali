@@ -1713,6 +1713,10 @@
 
     invoke-static {v0, v2, v5}, Lx/xle6;->x3u4(Lx/x7a4;II)Lx/xyhq;
 
+    move-result-object v2
+
+    invoke-static {v2}, Lmod/BotChatter;->onDhvtOpponent(Lx/xyhq;)V
+
     const-wide/16 v2, 0x1388
 
     add-long/2addr p0, v2
