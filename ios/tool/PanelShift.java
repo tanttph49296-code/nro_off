@@ -16,7 +16,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 final class PanelShift {
    static final String CLASS = "x/x9jw";
    /** Số chỗ phải sửa; khác đi nghĩa là game đã đổi, cần xem lại các mẫu bên dưới. */
-   static final int EXPECTED = 38;
+   static final int EXPECTED = 40;
    static int count;
 
    private static final int ANY = Integer.MIN_VALUE;
