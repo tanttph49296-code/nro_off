@@ -251,7 +251,7 @@ jobs:
       - name: Build the macOS app
         run: |
           APK="$(find build/base_apk -maxdepth 1 -name '*.apk' | head -n 1)"
-          PYTHON=python scripts/build_macos.sh --apk "$APK"
+          PYTHON=python bash scripts/build_macos.sh --apk "$APK"
           shasum -a 256 build/NgocRongOffline-macOS.dmg
 
       - name: Upload macOS artifact

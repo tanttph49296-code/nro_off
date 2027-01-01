@@ -51,6 +51,7 @@ public final class AdminMenu {
         "Ở dơ",
         "Ăn trộm",
         "Sói Héc Quyn",
+        "Xinbatô",
         "Broly",
         "Virut",
         "Raiti",
@@ -66,6 +67,7 @@ public final class AdminMenu {
         {"ở dơ", "o do"},
         {"ăn trộm", "an trom"},
         {"sói hẹc quyn", "sói héc quyn", "soi hec quyn"},
+        {"xinbatô", "xinbato"},
         {"broly"},
         {"virut"},
         {"raiti"},
@@ -109,7 +111,7 @@ public final class AdminMenu {
     private static int osinBuffTick = 0;
 
     // NPC Ký gửi (xb73) - add level-2 buffs (1150-1153) + Bánh tét (752) & Bánh chưng (753)
-    private static final int[] KYGUI_BUFF_V2_IDS = {1150, 1151, 1152, 1153, 752, 753};
+    private static final int[] KYGUI_BUFF_V2_IDS = {1150, 1151, 1152, 1153};
     private static final int[] CAKE_ITEM_IDS = {752, 753};
     private static final int[] CAKE_ICON_IDS = {7079, 7080};
     private static final int[] CAKE_BONUS_PCT = {20, 30};
@@ -394,6 +396,18 @@ public final class AdminMenu {
                     xab6.x3u4("Đã tắt menu cheat đầy đủ");
                 } else if (id == 451) {
                     closeDialogSafe();
+                } else if (id == 470) {
+                    openToriBotLearnMoreMenu();
+                } else if (id == 471) {
+                    openToriBotShopThienSu();
+                } else if (id == 472) {
+                    openToriBotDonateMenu();
+                } else if (id == 473) {
+                    openExternalUrl("https://github.com/duykhang020806/DragonBallOffline");
+                } else if (id == 474) {
+                    openExternalUrl("https://ngoc-rong-offline.userjot.com/");
+                } else if (id == 475) {
+                    openExternalUrl("https://cnote.site/d162");
                 }
             } catch (Throwable t) {
                 ModLog.logError("AdminMenu.action(" + id + ")", t);
@@ -1423,7 +1437,7 @@ public final class AdminMenu {
 
     private static void syncLyTieuNuongNpc() {
         ltnTick++;
-        if (ltnTick % 30 != 0) return;
+        if (ltnTick % 10 != 0) return;
         if (false || false || false
                 || false || false) {
             return;
@@ -1471,6 +1485,135 @@ public final class AdminMenu {
                 XAccess.setMyCharGem(myChar, ng);
                 
             }
+        } catch (Throwable ignored) {}
+    }
+
+    public static void appendClanMsgMenu(xfi1 menuItems, Object clanMsgObj) {
+    }
+
+    public static void openToriBotMenuSafe() {
+        try {
+            openToriBotMenu();
+        } catch (Throwable ignored) {}
+    }
+
+    static void openToriBotMenu() throws Exception {
+        xvdb menu = XAccess.getMenu();
+        if (menu == null) return;
+        xfi1 items = new xfi1("tori_bot");
+        items.addElement(new xav5("Shop Thiên Sứ", ADMIN_LISTENER, 471, null));
+        items.addElement(new xav5("Tìm\nHiểu Thêm", ADMIN_LISTENER, 470, null));
+        items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
+        XAccess.setMenuShow(menu, false);
+        menu.x3u4(items);
+        showNpcPopup(74, "Ngươi tìm ta có việc gì?");
+    }
+
+    private static void openToriBotShopThienSu() {
+        try {
+            Object save = XAccess.callGetSave();
+            Object player = (save != null) ? XAccess.getSavePlayer(save) : null;
+            boolean unlocked = (player != null) && XAccess.callCanOpenThienSu(player);
+            if (!unlocked) {
+                xab6.x3u4("Yêu cầu mặc đủ 5 món huỷ diệt hoặc 1 món thiên sứ.");
+                return;
+            }
+            int shopId = XAccess.callShopIdForNpc(74);
+            if (shopId >= 0) {
+                XAccess.callOpenShopById(shopId);
+                return;
+            }
+            xab6.x3u4("Không mở được Shop Thiên Sứ.");
+        } catch (Throwable t) {
+            ModLog.logError("AdminMenu.openToriBotShopThienSu", t);
+        }
+    }
+
+    private static void openToriBotLearnMoreMenu() throws Exception {
+        xvdb menu = XAccess.getMenu();
+        if (menu == null) return;
+        xfi1 items = new xfi1("tori_learn");
+        items.addElement(new xav5("Donate", ADMIN_LISTENER, 472, null));
+        items.addElement(new xav5("Link\ndự án", ADMIN_LISTENER, 473, null));
+        items.addElement(new xav5("Báo lỗi\nGóp Ý", ADMIN_LISTENER, 474, null));
+        XAccess.setMenuShow(menu, false);
+        menu.x3u4(items);
+        showNpcPopup(74, "Bản Ngọc Rồng Offline này được phát triển thêm từ bản Offline của tác giả KKRot. Việc bỏ đeo lưng, pet, đổi khu vực mình sẽ tôn trọng và không thêm vào lại\nBạn có thể đóng góp tính năng mới và cơ chế thú vị cho dự án.");
+    }
+
+    private static void openToriBotDonateMenu() throws Exception {
+        xvdb menu = XAccess.getMenu();
+        if (menu == null) return;
+        xfi1 items = new xfi1("tori_donate");
+        items.addElement(new xav5("Mã QR", ADMIN_LISTENER, 475, null));
+        items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
+        XAccess.setMenuShow(menu, false);
+        menu.x3u4(items);
+        showNpcPopup(74, "Donate cho mình 1 ly cafe nhé. Mọi tính năng trong game đều miễn phí. Tất cả do bạn làm chủ.\nSTK: 1037675033 VIETCOMBANK");
+    }
+
+    private static void openExternalUrl(String url) {
+        try {
+            Object midlet = XAccess.getMidlet();
+            if (midlet instanceof javax.microedition.midlet.MIDlet
+                    && ((javax.microedition.midlet.MIDlet) midlet).platformRequest(url)) {
+                return;
+            }
+        } catch (Throwable ignored) {}
+        xab6.x3u4("Truy cập: " + url);
+    }
+
+    private static Object findMapNpcByTemplate(int tplId) {
+        try {
+            xfi1 npcs = XAccess.getMapNpcs();
+            if (npcs == null) return null;
+            for (int i = 0; i < npcs.size(); i++) {
+                Object npc = npcs.elementAt(i);
+                if (npc == null) continue;
+                Object tpl = XAccess.getNpcTplObj(npc);
+                if (tpl != null && XAccess.getNpcTplId(tpl) == tplId) {
+                    return npc;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private static void showNpcPopup(int tplId, String text) {
+        try {
+            closeAdminPopup();
+            Object npc = findMapNpcByTemplate(tplId);
+            if (npc == null) {
+                if (dummyNpc == null) {
+                    dummyNpc = XAccess.newNpc(-1, 0, 0, 0, 0, 0);
+                }
+                npc = dummyNpc;
+            }
+            activeAdminPopup = XAccess.callAddPopup(text, 100000, npc);
+        } catch (Throwable t) {
+            ModLog.logError("AdminMenu.showNpcPopup", t);
+        }
+    }
+
+    public static void openNoiBanhMenuSafe() {
+        try {
+            xvdb menu = XAccess.getMenu();
+            if (menu == null) return;
+            xfi1 items = new xfi1("noi_banh");
+            items.addElement(new xav5("Bánh chưng\n20 Tr vàng", ADMIN_LISTENER, 460, null));
+            items.addElement(new xav5("Bánh tét\n20 Tr vàng", ADMIN_LISTENER, 461, null));
+            items.addElement(new xav5("x5 Bánh chưng\n100 Tr vàng", ADMIN_LISTENER, 462, null));
+            items.addElement(new xav5("x5 Bánh tét\n100 Tr vàng", ADMIN_LISTENER, 463, null));
+            items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
+            XAccess.setMenuShow(menu, false);
+            menu.x3u4(items);
+            showWarningPopup("|0|Nồi bánh Tết!\nBánh chưng (+30% HP/KI/SĐ 45p) & Bánh tét (+20% HP/KI/SĐ 45p)\nGiá: 20 Tr vàng / 1 cái.");
+        } catch (Throwable ignored) {}
+    }
+
+    public static void openLyTieuNuongMenuSafe() {
+        try {
+            openLyTieuNuongMenu();
         } catch (Throwable ignored) {}
     }
 
@@ -1617,6 +1760,10 @@ public final class AdminMenu {
     }
 
     static void openLtnChonAiDayMenu() throws Exception {
+        openLtnChonAiDayMenu("Chọn ai đây!\nĐặt 10 Tr vàng hoặc 10 ngọc để quay thưởng 50/50.\nThắng ăn gấp đôi, thua mất tiền cược!");
+    }
+
+    static void openLtnChonAiDayMenu(String msg) throws Exception {
         xvdb menu = XAccess.getMenu();
         if (menu == null) return;
         xfi1 items = new xfi1("ltn_cad");
@@ -1626,6 +1773,7 @@ public final class AdminMenu {
         items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
         XAccess.setMenuShow(menu, false);
         menu.x3u4(items);
+        showWarningPopup(msg);
     }
 
     private static void playLtnChonAiDay(boolean isGem) throws Exception {
@@ -2919,15 +3067,8 @@ public final class AdminMenu {
                 }
             }
             SmartBotAI.onPlayerChat(s);
-            if (t.length() < 2 || t.length() > 5 || t.charAt(0) != 'm') return false;
-            for (int i = 1; i < t.length(); i++) {
-                char c = t.charAt(i);
-                if (c < '0' || c > '9') return false;
-            }
-            int mapId = Integer.parseInt(t.substring(1));
-            if (mapId < 0) return false;
-            pendingTpMapId = mapId;
-            return true;
+            ClanTroi.onPlayerChat(s);
+            return false;
         } catch (Throwable ignored) {
             return false;
         }

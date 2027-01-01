@@ -335,7 +335,7 @@
 
 .field public xira:I
 
-.field private xira:Z
+.field public xira:Z
 
 .field private xira:[I
 
@@ -33622,7 +33622,7 @@
 
     sget-object v13, Lx/xfp4;->x5p9:Lx/xfp4;
 
-    const-string v9, "Offline Version 1.0.0"
+    const-string v9, "Offline Version 1.0.61"
 
     const/16 v11, 0x1b
 
@@ -58609,6 +58609,8 @@
     invoke-direct {v2, v3, v1, v4, v5}, Lx/xav5;-><init>(Ljava/lang/String;Lx/x5j3;ILjava/lang/Object;)V
 
     invoke-virtual {v0, v2}, Lx/xfi1;->x3u4(Ljava/lang/Object;)V
+
+    invoke-static {v0, v5}, Lmod/AdminMenu;->appendClanMsgMenu(Lx/xfi1;Ljava/lang/Object;)V
 
     sget-object v2, Lx/xjcx;->x3u4:Lx/xvdb;
 

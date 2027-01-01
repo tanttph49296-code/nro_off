@@ -6201,9 +6201,9 @@
 
     move-result v3
 
-    const/4 v5, 0x3
+    const/4 v5, 0x5
 
-    const-string v6, "B\u1ea1n ch\u1ec9 c\u00f3 th\u1ec3 tri\u1ec7u t\u1eadp t\u1ed1i \u0111a 3 BOT."
+    const-string v6, "B\u1ea1n ch\u1ec9 c\u00f3 th\u1ec3 tri\u1ec7u t\u1eadp t\u1ed1i \u0111a 5 BOT."
 
     if-lt v3, v5, :cond_5b
 
@@ -6312,6 +6312,8 @@
     return v2
 
     :cond_bf
+    invoke-static {v3}, Lmod/ClanTroi;->onSummon(Lx/xyhq;)V
+
     invoke-static {}, Lx/xyha;->x3u4()V
 
     invoke-static {p0}, Lx/xcvi;->x4qd(I)V
@@ -8462,6 +8464,17 @@
 
     invoke-static {v0, v1, v2, v3, v4}, Lx/xle6;->xz82(Lx/x6we;Lx/xyhq;Lx/xjx9;J)V
 
+    iget v5, v1, Lx/xyhq;->x652:I
+
+    invoke-static {v5}, Lmod/BotBeggar;->isControlling(I)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_not_beggar_ctrl
+
+    goto/16 :goto_1ca
+
+    :cond_not_beggar_ctrl
     iget-boolean v5, v1, Lx/xyhq;->xrin:Z
 
     if-nez v5, :cond_1ca
@@ -9311,7 +9324,7 @@
     :cond_8
     sget v0, Lx/xle6;->x9io:I
 
-    const/4 v2, 0x3
+    const/4 v2, 0x5
 
     const/4 v3, 0x0
 
@@ -28387,6 +28400,80 @@
 
     invoke-virtual {v0, v1}, Lx/xfi1;->x3u4(Ljava/lang/Object;)V
 
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_no_troi_btn
+
+    iget-object v1, v1, Lx/x15f;->x3u4:Lx/x7cd;
+
+    if-eqz v1, :cond_no_troi_btn
+
+    invoke-static {v1, p0}, Lx/xle6;->x3u4(Lx/x7cd;I)Lx/x6we;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_no_troi_btn
+
+    iget-byte v1, v1, Lx/x6we;->x3u4:B
+
+    const/4 v2, 0x2
+
+    if-ne v1, v2, :cond_chk_namek_hs
+
+    invoke-static {p0}, Lmod/ClanTroi;->isHolding(I)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_troi_lbl_off
+
+    const-string v4, "Nh\u1ea3 tr\u00f3i"
+
+    goto :goto_troi_lbl_ok
+
+    :cond_troi_lbl_off
+    const-string v4, "Ph\u1ee5 tr\u00f3i"
+
+    :goto_troi_lbl_ok
+    new-instance v1, Lx/xav5;
+
+    sget-object v2, Lx/xle6;->x3u4:Lx/xle6;
+
+    new-instance v3, Ljava/lang/Integer;
+
+    invoke-direct {v3, p0}, Ljava/lang/Integer;-><init>(I)V
+
+    const/16 v5, 0x8
+
+    invoke-direct {v1, v4, v2, v5, v3}, Lx/xav5;-><init>(Ljava/lang/String;Lx/x5j3;ILjava/lang/Object;)V
+
+    invoke-virtual {v0, v1}, Lx/xfi1;->x3u4(Ljava/lang/Object;)V
+
+    goto :cond_no_troi_btn
+
+    :cond_chk_namek_hs
+    const/4 v2, 0x1
+
+    if-ne v1, v2, :cond_no_troi_btn
+
+    new-instance v1, Lx/xav5;
+
+    sget-object v2, Lx/xle6;->x3u4:Lx/xle6;
+
+    new-instance v3, Ljava/lang/Integer;
+
+    invoke-direct {v3, p0}, Ljava/lang/Integer;-><init>(I)V
+
+    const-string v4, "Tr\u1ecb th\u01b0\u01a1ng"
+
+    const/16 v5, 0x9
+
+    invoke-direct {v1, v4, v2, v5, v3}, Lx/xav5;-><init>(Ljava/lang/String;Lx/x5j3;ILjava/lang/Object;)V
+
+    invoke-virtual {v0, v1}, Lx/xfi1;->x3u4(Ljava/lang/Object;)V
+
+    :cond_no_troi_btn
     new-instance v1, Lx/xav5;
 
     sget-object v2, Lx/xle6;->x3u4:Lx/xle6;
@@ -33147,14 +33234,6 @@
 
     iget-wide v0, p0, Lx/x6we;->xyhq:J
 
-    iget-wide v6, p0, Lx/x6we;->x3u4:J
-
-    cmp-long v8, v0, v6
-
-    if-gtz v8, :cond_4d
-
-    iget-wide v0, p0, Lx/x6we;->xyhq:J
-
     cmp-long v6, v0, v4
 
     if-gtz v6, :cond_4d
@@ -33169,30 +33248,31 @@
 
     if-gez v6, :cond_3a
 
-    iget-wide v0, p0, Lx/x6we;->xyhq:J
+    iput-wide v2, p0, Lx/x6we;->xyhq:J
 
-    cmp-long v4, v0, v2
-
-    if-nez v4, :cond_4d
+    return-void
 
     :cond_3a
-    iget-wide v0, p0, Lx/x6we;->x3u4:J
+    iget-wide v0, p0, Lx/x6we;->xyhq:J
 
-    invoke-static {p0}, Lx/xle6;->x3u4(Lx/x6we;)J
+    iget-wide v6, p0, Lx/x6we;->x3u4:J
 
-    move-result-wide v2
+    cmp-long v8, v0, v6
 
-    cmp-long v4, v0, v2
+    if-lez v8, :cond_42
 
-    if-ltz v4, :cond_4c
+    iput-wide v6, p0, Lx/x6we;->xyhq:J
 
+    :cond_42
     iget-wide v0, p0, Lx/x6we;->xyhq:J
 
     const-wide/16 v2, 0x7d0
 
-    cmp-long p0, v0, v2
+    cmp-long v8, v0, v2
 
-    if-ltz p0, :cond_4d
+    if-gez v8, :cond_4c
+
+    iput-wide v2, p0, Lx/x6we;->xyhq:J
 
     :cond_4c
     return-void
@@ -38486,6 +38566,15 @@
 
     iput-boolean v8, v3, Lx/xyhq;->x99k:Z
 
+    invoke-static {}, Lx/xyhq;->x3u4()Lx/xyhq;
+
+    move-result-object v4
+
+    if-ne v3, v4, :cond_dctt_not_me
+
+    invoke-static {v7, v5, v6, v8}, Lx/xzdk;->x3u4(IJZ)V
+
+    :cond_dctt_not_me
     iget v4, v0, Lx/x6we;->x3u4:I
 
     sput v4, Lx/xle6;->x102:I
@@ -42838,13 +42927,9 @@
     goto :goto_54
 
     :cond_d
-    iget v0, p1, Lx/xyhq;->x652:I
+    iget-boolean v0, p1, Lx/xyhq;->x4qd:Z
 
-    invoke-static {v0}, Lx/xbdf;->xvkd(I)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_47
+    if-nez v0, :cond_47
 
     const/4 v0, 0x0
 
@@ -51942,6 +52027,8 @@
     return v0
 
     :cond_2b
+    invoke-static {p0}, Lmod/ClanTroi;->cancel(I)V
+
     sget-object v4, Lx/xle6;->xvkd:[B
 
     aput-byte p1, v4, v2
@@ -53344,10 +53431,6 @@
     goto :goto_188
 
     :cond_198
-    iget-byte p3, v2, Lx/xjx9;->x1oh:B
-
-    if-ne p3, p1, :cond_not_bf_die1
-
     iget-byte p3, p2, Lx/xyhq;->x4qd:B
 
     const/16 p4, 0x8
@@ -70232,6 +70315,8 @@
 
     iput v0, v6, Lx/x6qt;->x3u4:I
 
+    invoke-static {v0}, Lmod/BotChatter;->onDuelChallenged(I)V
+
     sget v13, Lx/x2qg;->xz82:I
 
     iput v13, v6, Lx/x6qt;->xvkd:I
@@ -70404,6 +70489,12 @@
     if-nez v0, :cond_duel_active
 
     invoke-static {v1, v4, v5}, Lmod/SmartBotAI;->tick(IJ)V
+
+    invoke-static {v1, v4, v5}, Lmod/BotBeggar;->tick(IJ)V
+
+    invoke-static {v1, v4, v5}, Lmod/ClanTroi;->tickAll(IJ)V
+
+    invoke-static {v1, v4, v5}, Lmod/SeasonalEvent;->tick(IJ)V
 
     invoke-static {v1, v4, v5}, Lmod/AdminMenu;->pollReadyPvpDuel(IJ)I
 
@@ -70727,12 +70818,16 @@
 
     :cond_11e
     :goto_11e
+    invoke-static {v1}, Lmod/BotChatter;->onDuelLost(Lx/xyhq;)V
+
     invoke-static {v10, v11, v4, v5, v10}, Lx/xle6;->x3u4(ZLjava/lang/String;JZ)V
 
     return-void
 
     :cond_122
     :goto_122
+    invoke-static {v1}, Lmod/BotChatter;->onDuelLost(Lx/xyhq;)V
+
     invoke-static {v10, v11, v4, v5, v10}, Lx/xle6;->x3u4(ZLjava/lang/String;JZ)V
 
     return-void
@@ -71562,6 +71657,8 @@
 
 .method public static x4qd(I)Z
     .registers 2
+
+    invoke-static {p0}, Lmod/ClanTroi;->cancel(I)V
 
     const/4 v0, 0x1
 
@@ -78563,6 +78660,10 @@
     iput-byte v4, v6, Lx/x6we;->xvkd:B
 
     iput-wide v12, v6, Lx/x6we;->x3u4:J
+
+    const-wide/16 v11, 0x7d0
+
+    iput-wide v11, v6, Lx/x6we;->xyhq:J
 
     const/16 v11, 0x64
 
@@ -86843,7 +86944,23 @@
 
     iput-boolean p4, v2, Lx/x6we;->x3u4:Z
 
-    iput-wide p1, v2, Lx/x6we;->xyhq:J
+    invoke-static {v2}, Lx/xle6;->x3u4(Lx/x6we;)J
+
+    move-result-wide v5
+
+    cmp-long v3, p1, v5
+
+    if-ltz v3, :cond_pet_zero
+
+    move-wide v3, p1
+
+    goto :goto_pet_set
+
+    :cond_pet_zero
+    const-wide/16 v3, 0x0
+
+    :goto_pet_set
+    iput-wide v3, v2, Lx/x6we;->xyhq:J
 
     invoke-static {p3}, Lx/xle6;->x004(I)B
 
@@ -94474,10 +94591,6 @@
     goto :goto_dd
 
     :cond_ed
-    iget-byte v2, v8, Lx/xjx9;->x1oh:B
-
-    if-ne v2, p1, :cond_not_bf_die2
-
     iget-byte v2, v1, Lx/xyhq;->x4qd:B
 
     const/16 v3, 0x8
@@ -107759,6 +107872,19 @@
     :cond_c6
     invoke-static {v1, v2, v3, v5, v6}, Lx/xle6;->xz82(Lx/x6we;Lx/xyhq;Lx/xjx9;J)V
 
+    invoke-static {v1, v2, v3, v5, v6}, Lmod/ClanTroi;->tick(Lx/x6we;Lx/xyhq;Lx/xjx9;J)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_troi_pass
+
+    const/4 v4, 0x0
+
+    iput-object v4, v3, Lx/xjx9;->xvkd:Lx/xki7;
+
+    goto/16 :goto_2fb
+
+    :cond_troi_pass
     iget-object v4, v3, Lx/xjx9;->xvkd:Lx/xki7;
 
     if-eqz v4, :cond_cf
@@ -109191,6 +109317,44 @@
     return-void
 
     :cond_22
+    const/16 v0, 0x8
+
+    if-ne p1, v0, :cond_not_troi_cmd
+
+    instance-of v0, p2, Ljava/lang/Integer;
+
+    if-eqz v0, :cond_not_troi_cmd
+
+    check-cast p2, Ljava/lang/Integer;
+
+    invoke-virtual {p2}, Ljava/lang/Integer;->intValue()I
+
+    move-result p1
+
+    invoke-static {p1}, Lmod/ClanTroi;->toggle(I)V
+
+    return-void
+
+    :cond_not_troi_cmd
+    const/16 v0, 0x9
+
+    if-ne p1, v0, :cond_not_namek_hs
+
+    instance-of v0, p2, Ljava/lang/Integer;
+
+    if-eqz v0, :cond_not_namek_hs
+
+    check-cast p2, Ljava/lang/Integer;
+
+    invoke-virtual {p2}, Ljava/lang/Integer;->intValue()I
+
+    move-result p1
+
+    invoke-static {p1}, Lmod/ClanTroi;->revive(I)V
+
+    return-void
+
+    :cond_not_namek_hs
     const/16 v0, 0x4a82
 
     if-ne p1, v0, :cond_30
